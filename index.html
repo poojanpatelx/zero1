@@ -195,7 +195,7 @@ details p{margin-top:12px;font-size:15px;animation:rise .4s ease}
 .center{text-align:center}.center p{max-width:520px;margin:14px auto 0}
 .under{font-size:13px;color:#777;margin-top:22px!important}
 .calcard{max-width:1000px;margin:36px auto 0;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:10px;box-shadow:0 30px 60px -30px rgba(47,107,255,.35);text-align:left;overflow:hidden}
-#cal-inline{width:100%;border-radius:18px;overflow:hidden}
+#my-cal-inline-discovery{width:100%;border-radius:18px;overflow:hidden}
 .calload{min-height:540px;font-style:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#888;font-size:14px}
 .calload span{width:26px;height:26px;border-radius:50%;border:3px solid var(--blue2);border-top-color:var(--blue);animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -447,7 +447,7 @@ footer .links a.u{text-decoration:underline;color:var(--ink);font-weight:600}
     <p class="rv">Let's understand your offer, identify your ideal buyers and map out the advertising system we'd build for your business.</p>
     <div class="calcard rv">
       <div class="calload" id="calload"><span></span><em>Loading calendar…</em></div>
-      <div id="cal-inline"></div>
+      <div id="my-cal-inline-discovery"></div>
     </div>
     <p class="under rv">No generic marketing packages. No unnecessary complexity. Just a clear acquisition plan built around your business.</p>
   </div>
@@ -475,12 +475,12 @@ footer .links a.u{text-decoration:underline;color:var(--ink);font-weight:600}
 <!-- 30s nudge -->
 <div class="toast" id="toast" role="status">
   <b>Prefer to just pick a time?</b>
-  <p>Book a free strategy call. No pitch deck, just your numbers.</p>
+  <p>Grab a slot that suits you. It takes under a minute.</p>
   <div class="row2"><button class="btn" id="tBook">Open calendar <span class="ar">→</span></button><button class="no" id="tNo">Not now</button></div>
 </div>
 
 <script>
-const POPUP_AT=10000, NUDGE_AT=30000;
+const POPUP_AT=10000, NUDGE_AT=30000, NUDGE_AGAIN=10000;
 
 // hero words
 (function(){const h=document.getElementById('h1');let d=.15;
@@ -539,7 +539,7 @@ const CFG={layout:"month_view",useSlotsViewOnSmallScreen:"true",theme:"light"};
 const UI={theme:"light",layout:"month_view",hideEventTypeDetails:false,
   cssVarsPerTheme:{light:{"cal-brand":"#2f6bff","cal-brand-emphasis":"#1f55e0","cal-brand-text":"#ffffff","cal-bg":"#fdfcf8","cal-bg-muted":"#f1f0ee","cal-bg-subtle":"#eae9e5","cal-border":"#d9d8d3","cal-border-subtle":"#e6e5e0","cal-text":"#111111","cal-text-emphasis":"#111111","cal-text-muted":"#5d5d5a"}}};
 Cal.ns[NS]("ui",UI);
-Cal.ns[NS]("inline",{elementOrSelector:"#cal-inline",calLink:CAL_LINK,config:CFG});
+Cal.ns[NS]("inline",{elementOrSelector:"#my-cal-inline-discovery",calLink:CAL_LINK,config:CFG});
 Cal.ns[NS]("on",{action:"bookingSuccessful",callback:()=>{ss.set('df_done','1');hideToast()}});
 const calload=document.getElementById('calload');let calReady=false;
 Cal.ns[NS]("on",{action:"linkReady",callback:()=>{calReady=true;calload.style.display='none'}});
@@ -561,12 +561,17 @@ ov.addEventListener('click',e=>{if(e.target===ov)closeModal()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 document.querySelectorAll('[data-book]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openCal()}));
 
-// Cal.com popup at 10s, small nudge at 30s, once per visit, never after a booking
-const toast=document.getElementById('toast');function hideToast(){toast.classList.remove('show')}
+// Cal.com popup at 10s (once per visit). Floating nudge at 30s; after "Not now" it returns 10s later.
+// Nothing shows once someone has booked, and the nudge never shows on top of an open calendar.
+const toast=document.getElementById('toast');let nudgeTimer=null;
+function hideToast(){toast.classList.remove('show')}
+function calOpen(){return [...document.querySelectorAll('cal-modal-box')].some(m=>getComputedStyle(m).visibility==='visible'&&getComputedStyle(m).display!=='none')||ov.classList.contains('open')}
+function scheduleNudge(ms){clearTimeout(nudgeTimer);nudgeTimer=setTimeout(showNudge,ms)}
+function showNudge(){if(ss.get('df_done'))return;if(calOpen()){scheduleNudge(NUDGE_AGAIN);return}toast.classList.add('show')}
 setTimeout(()=>{if(!ss.get('df_seen')&&!ss.get('df_done'))openCal()},POPUP_AT);
-setTimeout(()=>{if(!ss.get('df_done'))toast.classList.add('show')},NUDGE_AT);
-document.getElementById('tBook').onclick=openCal;
-document.getElementById('tNo').onclick=hideToast;
+scheduleNudge(NUDGE_AT);
+document.getElementById('tBook').onclick=()=>{openCal();scheduleNudge(NUDGE_AGAIN)};
+document.getElementById('tNo').onclick=()=>{hideToast();scheduleNudge(NUDGE_AGAIN)};
 </script>
 </body>
 </html>
