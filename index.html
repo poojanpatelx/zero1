@@ -192,30 +192,25 @@ summary:hover{color:var(--blue)}
 summary::after{content:"+";color:var(--blue);font-size:22px;line-height:1;transition:transform .3s}
 details[open] summary::after{transform:rotate(45deg)}
 details p{margin-top:12px;font-size:15px;animation:rise .4s ease}
-/* form */
-.formcard{max-width:480px;margin:36px auto 0;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 20px 50px -20px rgba(0,0,0,.18);text-align:left}
-label{display:block;font:600 11px 'Inter Tight';margin:12px 0 6px}
-input,select{width:100%;padding:14px;border:1px solid var(--line);border-radius:14px;font:15px 'Inter Tight';background:#fff;outline:0;transition:border-color .2s,box-shadow .2s;color:var(--ink)}
-input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(47,107,255,.14)}
-.formcard .btn,.modal .btn{width:100%;justify-content:space-between;margin-top:18px}
 .center{text-align:center}.center p{max-width:520px;margin:14px auto 0}
 .under{font-size:13px;color:#777;margin-top:22px!important}
-.calbox{display:none;margin-top:6px}
-.calbox iframe{width:100%;height:620px;border:0;border-radius:16px;background:#fff}
-.calbox .alt-link{display:block;text-align:center;font-size:13px;margin-top:10px;color:var(--blue);font-weight:500}
-.msg{display:none;text-align:center;padding:24px 8px}
-.msg h3{margin-bottom:8px}
+.calcard{max-width:1000px;margin:36px auto 0;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:10px;box-shadow:0 30px 60px -30px rgba(47,107,255,.35);text-align:left;overflow:hidden}
+#cal-inline{min-height:560px;width:100%;overflow:auto;border-radius:18px}
+.calload{min-height:540px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#888;font-size:14px}
+.calload span{width:26px;height:26px;border-radius:50%;border:3px solid var(--blue2);border-top-color:var(--blue);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* cal.com popup overlay */
+cal-modal-box{--cal-brand:#2f6bff}
+.modal .btn{width:100%;justify-content:space-between;margin-top:18px}
 /* modal */
 .ov{position:fixed;inset:0;z-index:90;background:rgba(17,17,17,.45);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .35s}
 .ov.open{opacity:1;pointer-events:auto}
 .modal{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border-radius:28px;padding:26px;position:relative;transform:translateY(24px) scale(.97);transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 40px 80px -20px rgba(0,0,0,.4)}
 .ov.open .modal{transform:none}
-.modal.wide{width:min(760px,100%)}
 .modal .x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:18px;line-height:1}
 .modal .x:hover{background:var(--ink);color:#fff}
 .modal h3{font-size:26px;letter-spacing:-.03em;font-weight:600;line-height:1.1;padding-right:40px}
 .modal .sub{font-size:14px;margin-top:8px}
-.steps-ind{display:flex;gap:6px;margin:16px 0 4px}.steps-ind i{flex:1;height:3px;border-radius:3px;background:var(--line)}.steps-ind i.on{background:var(--blue)}
 /* toast */
 .toast{position:fixed;left:20px;bottom:20px;z-index:80;width:min(340px,calc(100% - 40px));background:var(--ink);color:#fff;border-radius:20px;padding:18px;box-shadow:0 20px 50px -10px rgba(0,0,0,.4);transform:translateY(160%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .toast.show{transform:none}
@@ -450,7 +445,9 @@ footer .links a.u{text-decoration:underline;color:var(--ink);font-weight:600}
   <div class="wrap center">
     <h2 class="rv" style="max-width:640px;margin:0 auto">Focus on your business. We'll handle the acquisition system.</h2>
     <p class="rv">Let's understand your offer, identify your ideal buyers and map out the advertising system we'd build for your business.</p>
-    <div class="formcard rv" id="mainCard"></div>
+    <div class="calcard rv">
+      <div id="cal-inline"><div class="calload"><span></span>Loading calendar…</div></div>
+    </div>
     <p class="under rv">No generic marketing packages. No unnecessary complexity. Just a clear acquisition plan built around your business.</p>
   </div>
 </section>
@@ -464,41 +461,24 @@ footer .links a.u{text-decoration:underline;color:var(--ink);font-weight:600}
 
 <a class="btn sticky" id="sticky" href="#book" data-book>Book Your Free Strategy Call <span class="ar">→</span></a>
 
-<!-- popup -->
+<!-- fallback if the Cal.com embed can't load -->
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-  <div class="modal" id="modal">
+  <div class="modal">
     <button class="x" id="mx" aria-label="Close">×</button>
-    <h3 id="mTitle">Let's see if we can fill your calendar.</h3>
-    <p class="sub" id="mSub">Four quick questions, then pick a time that suits you.</p>
-    <div class="steps-ind"><i class="on"></i><i id="s2"></i></div>
-    <div id="modalCard"></div>
+    <h3 id="mTitle">Pick a time that works.</h3>
+    <p class="sub">Free strategy call. We'll look at your offer, buyers and numbers.</p>
+    <a class="btn" style="width:100%;justify-content:space-between;margin-top:20px" target="_blank" rel="noopener" href="https://cal.com/poojan-patel/discovery">Open the calendar <span class="ar">→</span></a>
   </div>
 </div>
 
 <!-- 30s nudge -->
 <div class="toast" id="toast" role="status">
   <b>Prefer to just pick a time?</b>
-  <p>Book a free 30-minute strategy call. No pitch deck, just your numbers.</p>
+  <p>Book a free strategy call. No pitch deck, just your numbers.</p>
   <div class="row2"><button class="btn" id="tBook">Open calendar <span class="ar">→</span></button><button class="no" id="tNo">Not now</button></div>
 </div>
 
-<template id="formTpl">
-  <form novalidate>
-    <label>Name</label><input name="name" required autocomplete="name">
-    <label>Email</label><input name="email" type="email" required autocomplete="email">
-    <label>WhatsApp</label><input name="wa" type="tel" required autocomplete="tel" placeholder="+91">
-    <label>What do you sell?</label><input name="sell" required>
-    <label>Average deal value</label>
-    <select name="deal" required><option value="">Select</option><option value="lt50">Below ₹50,000</option><option>₹50,000 to ₹2 lakh</option><option>₹2 lakh to ₹10 lakh</option><option>₹10 lakh+</option></select>
-    <button class="btn" type="submit">Book Your Free Strategy Call <span class="ar">→</span></button>
-  </form>
-  <div class="calbox"><iframe title="Book a call" loading="lazy"></iframe><a class="alt-link" target="_blank" rel="noopener">Calendar not loading? Open it in a new tab →</a></div>
-  <div class="msg"><h3>Thanks, we've got your details.</h3><p>Most of our work suits services priced at ₹50,000 or more. We'll review your details and reply on WhatsApp if there's a fit.</p></div>
-</template>
-
 <script>
-const CAL='https://cal.com/poojan-patel/discovery';
-const LEAD_WEBHOOK=''; // paste your Google Sheet / Zapier / Make webhook URL here
 const POPUP_AT=10000, NUDGE_AT=30000;
 
 // hero words
@@ -548,39 +528,36 @@ addEventListener('scroll',()=>{st.classList.toggle('show',scrollY>500&&bk.getBou
 // storage helpers (may be unavailable)
 const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
 
-// booking flow
-function calUrl(d){const u=new URL(CAL);u.searchParams.set('embed','true');u.searchParams.set('layout','month_view');
-  if(d){d.name&&u.searchParams.set('name',d.name);d.email&&u.searchParams.set('email',d.email);u.searchParams.set('notes','Sells: '+(d.sell||'')+' | Deal value: '+(d.deal||'')+' | WhatsApp: '+(d.wa||''))}return u.toString()}
-function mount(host,onCal){
-  host.append(document.getElementById('formTpl').content.cloneNode(true));
-  const f=host.querySelector('form'),cb=host.querySelector('.calbox'),msg=host.querySelector('.msg');
-  host.showCal=d=>{f.style.display='none';cb.style.display='block';const ifr=cb.querySelector('iframe');ifr.src=calUrl(d);
-    cb.querySelector('a').href=calUrl(d).replace('embed=true&','');onCal&&onCal()};
-  f.addEventListener('submit',e=>{e.preventDefault();let bad=false;
-    f.querySelectorAll('[required]').forEach(x=>{const v=!x.value.trim()||(x.type==='email'&&!/^\S+@\S+\.\S+$/.test(x.value));x.style.borderColor=v?'#c44':'';bad=bad||v});
-    if(bad)return;
-    const d=Object.fromEntries(new FormData(f));d.deal=f.deal.options[f.deal.selectedIndex].text;d.page=location.href;d.ts=new Date().toISOString();
-    if(LEAD_WEBHOOK)fetch(LEAD_WEBHOOK,{method:'POST',mode:'no-cors',body:JSON.stringify(d)}).catch(()=>{});
-    ss.set('df_done','1');
-    if(f.deal.value==='lt50'){f.style.display='none';msg.style.display='block';return}
-    host.showCal(d)});
-}
-const ov=document.getElementById('ov'),modal=document.getElementById('modal'),mc=document.getElementById('modalCard');
-mount(document.getElementById('mainCard'));
-mount(mc,()=>{modal.classList.add('wide');document.getElementById('s2').classList.add('on');
-  document.getElementById('mTitle').textContent='Pick a time that works.';document.getElementById('mSub').textContent='30 minutes. We’ll look at your offer, buyers and numbers.'});
-function openModal(direct){ov.classList.add('open');ss.set('df_seen','1');hideToast();if(direct)mc.showCal(null)}
+// Cal.com embed (brand colours)
+const CAL_LINK='poojan-patel/discovery',NS='discovery';
+(function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; const sc=d.createElement("script"); sc.src = A; sc.onerror=()=>{C.calFailed=true;calFallback()}; d.head.appendChild(sc); cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if(typeof namespace === "string"){cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]);} else p(cal, ar); return;} p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+Cal("init", NS, {origin:"https://cal.com"});
+const UI={theme:"light",layout:"month_view",hideEventTypeDetails:false,styles:{branding:{brandColor:"#2f6bff"}},
+  cssVarsPerTheme:{light:{"cal-brand":"#2f6bff","cal-brand-emphasis":"#1f55e0","cal-brand-text":"#ffffff","cal-bg":"#fdfcf8","cal-bg-muted":"#f1f0ee","cal-bg-subtle":"#eae9e5","cal-border":"#d9d8d3","cal-border-subtle":"#e6e5e0","cal-text":"#111111","cal-text-emphasis":"#111111","cal-text-muted":"#5d5d5a"}}};
+Cal.ns[NS]("ui",UI);
+Cal.ns[NS]("inline",{elementOrSelector:"#cal-inline",calLink:CAL_LINK,config:{layout:"month_view",theme:"light"}});
+Cal.ns[NS]("on",{action:"bookingSuccessful",callback:()=>{ss.set('df_done','1');hideToast()}});
+function calFallback(){const el=document.getElementById('cal-inline');
+  el.innerHTML='<div class="calload"><a class="btn" target="_blank" rel="noopener" href="https://cal.com/'+CAL_LINK+'">Open the calendar <span class="ar">→</span></a></div>'}
+
+// one hidden trigger that Cal.com turns into its popup
+const trig=document.createElement('button');trig.hidden=true;
+trig.setAttribute('data-cal-link',CAL_LINK);trig.setAttribute('data-cal-namespace',NS);
+trig.setAttribute('data-cal-config',JSON.stringify({layout:"month_view",theme:"light"}));document.body.append(trig);
+
+const ov=document.getElementById('ov');
+function openCal(){ss.set('df_seen','1');hideToast();if(window.calFailed){ov.classList.add('open');return}trig.click()}
 function closeModal(){ov.classList.remove('open')}
 document.getElementById('mx').onclick=closeModal;
 ov.addEventListener('click',e=>{if(e.target===ov)closeModal()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-document.querySelectorAll('[data-book]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openModal(false)}));
+document.querySelectorAll('[data-book]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openCal()}));
 
-// timed popup (10s) and calendar nudge (30s), once per visit
+// Cal.com popup at 10s, small nudge at 30s, once per visit, never after a booking
 const toast=document.getElementById('toast');function hideToast(){toast.classList.remove('show')}
-setTimeout(()=>{if(!ss.get('df_seen')&&!ss.get('df_done'))openModal(false)},POPUP_AT);
-setTimeout(()=>{if(!ss.get('df_done')&&!ov.classList.contains('open'))toast.classList.add('show')},NUDGE_AT);
-document.getElementById('tBook').onclick=()=>openModal(true);
+setTimeout(()=>{if(!ss.get('df_seen')&&!ss.get('df_done'))openCal()},POPUP_AT);
+setTimeout(()=>{if(!ss.get('df_done'))toast.classList.add('show')},NUDGE_AT);
+document.getElementById('tBook').onclick=openCal;
 document.getElementById('tNo').onclick=hideToast;
 </script>
 </body>
