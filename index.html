@@ -195,8 +195,8 @@ details p{margin-top:12px;font-size:15px;animation:rise .4s ease}
 .center{text-align:center}.center p{max-width:520px;margin:14px auto 0}
 .under{font-size:13px;color:#777;margin-top:22px!important}
 .calcard{max-width:1000px;margin:36px auto 0;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:10px;box-shadow:0 30px 60px -30px rgba(47,107,255,.35);text-align:left;overflow:hidden}
-#cal-inline{min-height:560px;width:100%;overflow:auto;border-radius:18px}
-.calload{min-height:540px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#888;font-size:14px}
+#cal-inline{width:100%;border-radius:18px;overflow:hidden}
+.calload{min-height:540px;font-style:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#888;font-size:14px}
 .calload span{width:26px;height:26px;border-radius:50%;border:3px solid var(--blue2);border-top-color:var(--blue);animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* cal.com popup overlay */
@@ -446,7 +446,8 @@ footer .links a.u{text-decoration:underline;color:var(--ink);font-weight:600}
     <h2 class="rv" style="max-width:640px;margin:0 auto">Focus on your business. We'll handle the acquisition system.</h2>
     <p class="rv">Let's understand your offer, identify your ideal buyers and map out the advertising system we'd build for your business.</p>
     <div class="calcard rv">
-      <div id="cal-inline"><div class="calload"><span></span>Loading calendar…</div></div>
+      <div class="calload" id="calload"><span></span><em>Loading calendar…</em></div>
+      <div id="cal-inline"></div>
     </div>
     <p class="under rv">No generic marketing packages. No unnecessary complexity. Just a clear acquisition plan built around your business.</p>
   </div>
@@ -535,12 +536,16 @@ Cal("init", NS, {origin:"https://app.cal.com"});
 Cal.config = Cal.config || {};
 Cal.config.forwardQueryParams = true;
 const CFG={layout:"month_view",useSlotsViewOnSmallScreen:"true",theme:"light"};
-const UI={theme:"light",layout:"month_view",hideEventTypeDetails:false,styles:{branding:{brandColor:"#2f6bff"}},
+const UI={theme:"light",layout:"month_view",hideEventTypeDetails:false,
   cssVarsPerTheme:{light:{"cal-brand":"#2f6bff","cal-brand-emphasis":"#1f55e0","cal-brand-text":"#ffffff","cal-bg":"#fdfcf8","cal-bg-muted":"#f1f0ee","cal-bg-subtle":"#eae9e5","cal-border":"#d9d8d3","cal-border-subtle":"#e6e5e0","cal-text":"#111111","cal-text-emphasis":"#111111","cal-text-muted":"#5d5d5a"}}};
 Cal.ns[NS]("ui",UI);
 Cal.ns[NS]("inline",{elementOrSelector:"#cal-inline",calLink:CAL_LINK,config:CFG});
 Cal.ns[NS]("on",{action:"bookingSuccessful",callback:()=>{ss.set('df_done','1');hideToast()}});
-function calFallback(){const el=document.getElementById('cal-inline');
+const calload=document.getElementById('calload');let calReady=false;
+Cal.ns[NS]("on",{action:"linkReady",callback:()=>{calReady=true;calload.style.display='none'}});
+Cal.ns[NS]("on",{action:"linkFailed",callback:()=>calFallback()});
+setTimeout(()=>{if(!calReady)calload.querySelector('em').innerHTML='Taking a while? <a style="color:var(--blue);font-weight:600" target="_blank" rel="noopener" href="https://cal.com/'+CAL_LINK+'">Open the calendar in a new tab →</a>'},12000);
+function calFallback(){const el=document.getElementById('calload');
   el.innerHTML='<div class="calload"><a class="btn" target="_blank" rel="noopener" href="https://cal.com/'+CAL_LINK+'">Open the calendar <span class="ar">→</span></a></div>'}
 
 // one hidden trigger that Cal.com turns into its popup
